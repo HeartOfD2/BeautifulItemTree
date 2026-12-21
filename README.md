@@ -1,6 +1,6 @@
 # BeautifulItemTree
 
-German texts, German names and a calmer look for **ItemTree** on **World of Warcraft: Forever**.
+A calmer look for **ItemTree** on **World of Warcraft: Forever**, plus German texts and names where ItemTree has none of its own.
 
 > **Unofficial companion.** BeautifulItemTree is not made or supported by ItemTree's author. It needs **ItemTree**, which you install separately from [its own project page](https://www.curseforge.com/wow/addons/itemtree). This addon contains no ItemTree files, art or logo.
 
@@ -10,6 +10,7 @@ German texts, German names and a calmer look for **ItemTree** on **World of Warc
 
 ItemTree stays exactly as it is; BeautifulItemTree only changes what you see while you play. Every part can be switched off on its own, and if anything is missing or ItemTree changes, that part quietly falls back to the original.
 
+- **ItemTree in German itself?** From version 1.3.0 ItemTree comes with its own German texts and names. BeautifulItemTree notices that and leaves those parts to ItemTree; the look, place names and spell names stay. With an older ItemTree, everything below applies.
 - **German interface** (German client): every text of the ItemTree window, its tooltips and its options page.
 - **German names**: instances, zones, wings, bosses, creatures, items, quests and spells, taken from your own game client. Names the client does not know yet are looked up while you play and remembered. A setting shows ItemTree's English name in the tooltip as well.
 - **German search**: type a German or an English word, with or without umlauts or part of a word; ItemTree's own results come first, German matches follow.

@@ -22,7 +22,7 @@ local Compat = {}
 ns.ItemTreeCompat = Compat
 
 Compat.addon = "ItemTree"
-Compat.testedVersions = { "v1.2.5", "v1.2.6" }
+Compat.testedVersions = { "v1.2.5", "v1.2.6", "v1.4.7" }
 
 -- ItemTree asset key -> the role the skin (layer Rebuild) gives a texture of the window that gets it (cap SkinAssets).
 Compat.skinAssets = {
@@ -44,6 +44,10 @@ Compat.contract = {
     { cap = "MainFrame", kind = "global", name = "ItemTreeFrame", when = "lazy" },
     -- layer UIText (step 6): the locale table, the option definitions, the tree row layout, the discovery labels
     { cap = "Locale", kind = "field", name = "ItemTree.L", when = "load" },
+    -- v1.3.0: ItemTree names items, quests and creatures in the client's language itself (Core/LocalNames.lua, on = the
+    -- client's language is not English). Read once at load to decide whether our name layers are needed (Adapter.Native)
+    { cap = "NativeNames", kind = "field", name = "ItemTree.LocalNames", when = "optional" },
+    { cap = "NativeNames", kind = "field", name = "ItemTree.LocalNames.on", when = "optional" },
     { cap = "OptionDefs", kind = "function", name = "ItemTree.Options.Definitions", when = "load", wrapped = true },
     { cap = "TreeLayout", kind = "function", name = "ItemTree.UI.Tree.Layout", when = "load", wrapped = true },
     { cap = "DiscoveryLabels", kind = "function", name = "ItemTree.Discoveries.BandLabel", when = "load", wrapped = true, callerOk = "Discoveries.HeaderRow" },

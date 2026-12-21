@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: BeautifulItemTree
 ## Title-deDE: BeautifulItemTree
-## Notes: German texts, German names and a cleaner look for ItemTree. Requires ItemTree.
-## Notes-deDE: Deutsche Texte, deutsche Namen und ein ruhigeres Aussehen für ItemTree. Benötigt ItemTree.
+## Notes: A cleaner look for ItemTree, plus German texts and names where ItemTree has none of its own. Requires ItemTree.
+## Notes-deDE: Ein ruhigeres Aussehen für ItemTree, dazu deutsche Texte und Namen, wo ItemTree selbst keine hat. Benötigt ItemTree.
 ## Author: HeartOfD2
-## Version: 0.1.2
+## Version: 0.2.0
 ## X-Website: https://github.com/HeartOfD2/BeautifulItemTree
 ## X-Curse-Project-ID: 1812215
 ## Category: Professions

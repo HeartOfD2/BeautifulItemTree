@@ -14,24 +14,25 @@ ns.Layers = Layers
 
 -- Order = order in /bit status and on the options page.
 -- toggle = false: no setting (always on). deDEOnly: translation layers. reload: a change needs /reload.
+-- native = "texts" | "names": ItemTree does this itself from v1.3.0 (Adapter.Native): the layer then stays off.
 -- label and tip are English texts (keys of L), resolved when shown.
 local KNOWN = {
     -- Options needs no cap: without ItemTree's category it registers an own one.
     { key = "Options", label = "Settings page", step = 4, toggle = false, caps = {} },
-    { key = "UIText", label = "German interface", step = 6, deDEOnly = true, reload = true,
+    { key = "UIText", label = "German interface", step = 6, deDEOnly = true, reload = true, native = "texts",
         caps = { "Locale", "OptionDefs", "TreeLayout", "DiscoveryLabels" },
         tip = "ItemTree's own texts in German (tabs, footer, filters, options)." },
     { key = "Places", label = "Instance and zone names", step = 10, deDEOnly = true, reload = true,
         caps = { "BossLootPlaces" }, tip = "Instances and zones in German, from the game client." },
-    { key = "Items", label = "Item names", step = 10, deDEOnly = true, reload = true,
+    { key = "Items", label = "Item names", step = 10, deDEOnly = true, reload = true, native = "names",
         caps = { "TreeRowText", "ItemTitle", "InfoContent", "LootRows", "TreeRefresh" }, tip = "Item names in German, from the game client." },
-    { key = "Creatures", label = "Boss and creature names", step = 11, deDEOnly = true, reload = true,
+    { key = "Creatures", label = "Boss and creature names", step = 11, deDEOnly = true, reload = true, native = "names",
         caps = { "BossLootNames", "CreatureNames", "TreeRowText", "GraphTitle", "TreeRefresh" },
         tip = "Bosses and creatures in German: client cache, names looked up while you play." },
     { key = "Quests", label = "Quest and spell names", step = 14, deDEOnly = true,
         caps = { "TreeRowText", "GraphTitle" },
         tip = "Quests and spells in German, as far as the game client knows them." },
-    { key = "Search", label = "German search", step = 13, deDEOnly = true,
+    { key = "Search", label = "German search", step = 13, deDEOnly = true, native = "names",
         caps = { "SearchItems", "SearchCreatures", "TreeRowText" },
         tip = "ItemTree's search also finds German names; English names keep working." },
     { key = "Tokens", label = "Skin: colors", step = 15, reload = true, caps = { "ThemeColors" },
@@ -105,9 +106,18 @@ local function LocaleOk(def)
     return not def.deDEOnly or GetLocale() == "deDE"
 end
 
+-- Does ItemTree do this layer's work itself?
+local function Native(def)
+    return def.native ~= nil and ns.ItemTree.Native(def.native)
+end
+
+function Layers.Native(key)
+    return byKey[key] ~= nil and Native(byKey[key])
+end
+
 -- Caps of the layer that are known to the contract and missing. Caps not in the contract yet belong to later steps.
--- The answer is kept per layer and stage: ItemTree's names do not come or go once a stage began, and IsActive runs on
--- hot paths (every tree row, every texture). false = nothing missing.
+-- "Nothing missing" is kept per layer and stage (IsActive runs on hot paths: every tree row, every texture); a missing
+-- name is asked again, since ItemTree may create it later in the stage.
 local missingAt = {} -- stage -> { key -> missing name or false }
 
 local function MissingName(def)
@@ -128,7 +138,8 @@ local function MissingName(def)
             end
         end
     end
-    cache[def.key] = missing
+    -- only "nothing missing" is kept: a name ItemTree creates later in the stage is found on the next question
+    if not missing then cache[def.key] = false end
     return missing or nil
 end
 
@@ -137,7 +148,7 @@ function Layers._ForgetNames()
     for s in pairs(missingAt) do missingAt[s] = nil end
 end
 
--- state: "active" | "off" | "language" | "missing" | "error" | "pending"; second value: detail text.
+-- state: "active" | "off" | "language" | "native" | "missing" | "error" | "pending"; second value: detail text.
 function Layers.State(key)
     local def = byKey[key]
     if not def then return "off" end
@@ -145,6 +156,7 @@ function Layers.State(key)
     if not ns.ItemTree.Present() then return "missing", "ItemTree" end
     if not Layers.Enabled(key) then return "off" end
     if not LocaleOk(def) then return "language" end
+    if Native(def) then return "native" end
     local name = MissingName(def)
     if name then return "missing", name end
     if not impl[key] then return "pending", def.step end
@@ -161,6 +173,7 @@ local function StateText(key)
     if state == "active" then return L["active"] end
     if state == "off" then return L["off (setting)"] end
     if state == "language" then return L["off (needs the German client)"] end
+    if state == "native" then return L["off: ItemTree does this itself"] end
     if state == "missing" then return L["switched off: %s is missing in ItemTree"]:format(tostring(detail)) end
     if state == "error" then return L["switched off after an error in %s"]:format(tostring(detail)) end
     return L["not built yet (step %d)"]:format(detail or 0)
@@ -190,7 +203,7 @@ end
 local function Run(key, name)
     local def, functions = byKey[key], impl[key]
     if not (def and functions and functions[name]) then return end
-    if failed[key] or not Layers.Enabled(key) or not LocaleOk(def) or MissingName(def) then return end
+    if failed[key] or not Layers.Enabled(key) or not LocaleOk(def) or Native(def) or MissingName(def) then return end
     local ok, err = pcall(functions[name])
     if ok then
         running[key] = true
@@ -209,6 +222,7 @@ end
 function Layers.Load()
     stage = "load"
     if not ns.ItemTree.Present() then return end
+    ns.ItemTree.Native("texts") -- the probe looks at ItemTree.L before layer UIText writes into it
     for _, def in ipairs(KNOWN) do Run(def.key, "Load") end
 end
 

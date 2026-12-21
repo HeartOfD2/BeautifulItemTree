@@ -153,6 +153,11 @@ function ns.Status()
         else
             ns.Say(L["ItemTree %s, not tested (tested: %s)."]:format(version, A.TestedList()))
         end
+        if GetLocale() == "deDE" then
+            local texts, names, own, asked = A.NativeInfo()
+            ns.Say(L["ItemTree in German itself: texts %s (%d of %d checked), names %s."]
+                :format(texts and L["yes"] or L["no"], own, asked, names and L["yes"] or L["no"]))
+        end
         local missing = A.MissingNames(ns.Layers.Stage())
         if #missing > 0 then
             ns.Say(L["Missing in ItemTree: %s"]:format(table.concat(missing, ", ")))

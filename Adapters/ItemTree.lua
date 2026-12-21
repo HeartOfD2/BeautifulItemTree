@@ -122,6 +122,52 @@ local function Table(path)
 end
 
 ---------------------------------------------------------------------------
+-- Does ItemTree translate itself? (from v1.3.0: Locales/deDE.lua and Core/LocalNames.lua)
+---------------------------------------------------------------------------
+
+-- Found by a probe, never by the version number, once per session and before any layer runs (layer UIText writes
+-- German into ItemTree.L, after that every text would look translated):
+--   texts  on a German client, at least half of the texts we translate already have a German value of ItemTree's own
+--          (a raw entry of ItemTree.L that differs from its English key; up to v1.2 the entries are English)
+--   names  ItemTree's own name lookup is switched on (LocalNames.on: the client's language is not English)
+-- Only the German client counts: the translation layers run there alone.
+local native
+local NATIVE_SAMPLE = 400
+
+local function ProbeNative()
+    local result = { texts = false, names = false, own = 0, asked = 0 }
+    if GetLocale() ~= "deDE" then return result end
+    local t, german = Table("ItemTree.L"), ns.UITextDE
+    if t and type(german) == "table" then
+        for key in pairs(german) do
+            local value = rawget(t, key)
+            result.asked = result.asked + 1
+            if type(value) == "string" and value ~= key then result.own = result.own + 1 end
+            if result.asked >= NATIVE_SAMPLE then break end
+        end
+        result.texts = result.asked > 0 and result.own * 2 >= result.asked
+    end
+    local names = Table("ItemTree.LocalNames")
+    result.names = names ~= nil and rawget(names, "on") == true
+    return result
+end
+
+-- kind "texts" | "names": true when ItemTree does that itself (our layer for it is not needed).
+function Adapter.Native(kind)
+    if native == nil then native = ProbeNative() end
+    return native[kind] == true
+end
+
+-- For /bit status: texts, names (booleans), and how many sampled texts ItemTree translated itself.
+function Adapter.NativeInfo()
+    if native == nil then native = ProbeNative() end
+    return native.texts, native.names, native.own, native.asked
+end
+
+-- For the offline test: probe again (a test swaps ItemTree's tables).
+function Adapter._ForgetNative() native = nil end
+
+---------------------------------------------------------------------------
 -- Texts (layer UIText)
 ---------------------------------------------------------------------------
 
@@ -188,8 +234,7 @@ function Adapter.Wrap(tablePath, field, fn, layer)
         else
             record.dead = true
             record.err = ns.SafeString(result[2], "?")
-            ns.Say(ns.L["German names in %s are switched off after an error. ItemTree itself keeps working; /bit status has details."]
-                :format(id))
+            ns.Say(ns.L["%s is switched off after an error. ItemTree itself keeps working; /bit status has details."]:format(id))
         end
         return original(...)
     end

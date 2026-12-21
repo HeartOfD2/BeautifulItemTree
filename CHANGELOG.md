@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Tested with ItemTree v1.4.7.
+- ItemTree 1.3.0 and newer speaks German itself. BeautifulItemTree notices that and leaves those parts to ItemTree (texts,
+  item and creature names, search); the look, the key binding, place names and spell names stay. With an older ItemTree
+  everything works as before. `/bit status` shows what ItemTree does itself.
+- Fixed: a part that was missing a name of ItemTree once no longer stays off until /reload when ItemTree adds the name later.
+
 ## 0.1.2
 
 - New key binding "Show or hide ItemTree" (Options > Keybindings > BeautifulItemTree). No default key.
